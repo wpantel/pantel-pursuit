@@ -26,9 +26,14 @@ const buttonProps = (label: string, onPress: () => void) => ({
   },
 })
 
-export default function Wheel({ onPick }: { onPick: (category: CategoryId) => void }) {
-  const pickRandom = () => onPick(CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)].id)
+interface Props {
+  /** Wedges already tapped for a two-color tile. */
+  selected: CategoryId[]
+  onPick: (category: CategoryId) => void
+  onRandom: () => void
+}
 
+export default function Wheel({ selected, onPick, onRandom }: Props) {
   return (
     <svg className="wheel" viewBox="-206 -206 412 418" role="group" aria-label="Trivia categories">
       <circle r="206" cy="6" fill="#071b22" />
@@ -36,7 +41,12 @@ export default function Wheel({ onPick }: { onPick: (category: CategoryId) => vo
       {CATEGORIES.map((category, i) => {
         const label = point(128, i * 60)
         return (
-          <g key={category.id} {...buttonProps(category.name, () => onPick(category.id))}>
+          <g
+            key={category.id}
+            className={selected.includes(category.id) ? 'selected' : undefined}
+            aria-pressed={selected.length > 0 ? selected.includes(category.id) : undefined}
+            {...buttonProps(category.name, () => onPick(category.id))}
+          >
             <path d={wedgePath(i * 60)} fill={category.color} />
             {category.lines.map((line, n) => (
               <text
@@ -51,7 +61,7 @@ export default function Wheel({ onPick }: { onPick: (category: CategoryId) => vo
           </g>
         )
       })}
-      <g {...buttonProps('Random category', pickRandom)}>
+      <g {...buttonProps('Random category', onRandom)}>
         <circle r="47" fill="#fff6e0" />
         <circle r="39" fill="#0f2f3a" />
         <text className="hub" y="6" fill="#fff6e0">

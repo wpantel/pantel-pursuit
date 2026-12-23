@@ -5,12 +5,13 @@ interface Props {
   question: Question
   unseen: number
   showDifficulty: boolean
+  onReveal: () => void
   onNext: () => void
   onBack: () => void
 }
 
 /** Render with key={question.id} so each question starts with its answer hidden. */
-export default function QuestionCard({ question, unseen, showDifficulty, onNext, onBack }: Props) {
+export default function QuestionCard({ question, unseen, showDifficulty, onReveal, onNext, onBack }: Props) {
   const [revealed, setRevealed] = useState(false)
   const card = useRef<HTMLButtonElement>(null)
   const category = CATEGORIES.find((c) => c.id === question.category)!
@@ -27,7 +28,10 @@ export default function QuestionCard({ question, unseen, showDifficulty, onNext,
         ref={card}
         type="button"
         className={revealed ? 'card revealed' : 'card'}
-        onClick={() => setRevealed(true)}
+        onClick={() => {
+          setRevealed(true)
+          onReveal()
+        }}
       >
         <span className="card-top">
           <span>{category.name}</span>
