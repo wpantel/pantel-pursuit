@@ -35,6 +35,7 @@ export default function QuestionCard({ question, unseen, showDifficulty, onRevea
       >
         <span className="card-top">
           <span>{category.name}</span>
+          {question.region === 'canada' && <span className="card-tag">Canada</span>}
           {(showDifficulty || revealed) && <span className="card-level">{level.name}</span>}
         </span>
         <span className="card-question">{question.question}</span>

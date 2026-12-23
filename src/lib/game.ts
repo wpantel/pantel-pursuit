@@ -1,9 +1,18 @@
-import { QUESTIONS, type CategoryId, type LevelId, type Question } from '../data'
+import { QUESTIONS, type CategoryId, type LevelId, type Question, type QuestionSetId } from '../data'
 
-/** Questions in a category at the chosen levels. No levels chosen means all of them. */
-export function getPool(category: CategoryId, levels: LevelId[]): Question[] {
+/** What the player has chosen to be asked. No levels chosen means all of them. */
+export interface Filters {
+  levels: LevelId[]
+  set: QuestionSetId
+}
+
+/** Questions in a category that fit the filters. */
+export function getPool(category: CategoryId, { levels, set }: Filters): Question[] {
   return QUESTIONS.filter(
-    (q) => q.category === category && (levels.length === 0 || levels.includes(q.level)),
+    (q) =>
+      q.category === category &&
+      (set === 'mix' || q.region === set) &&
+      (levels.length === 0 || levels.includes(q.level)),
   )
 }
 
@@ -13,11 +22,11 @@ export function getPool(category: CategoryId, levels: LevelId[]): Question[] {
  */
 export function drawQuestion(
   category: CategoryId,
-  levels: LevelId[],
+  filters: Filters,
   seen: string[],
   currentId?: string,
 ): { question: Question; seen: string[] } {
-  const pool = getPool(category, levels)
+  const pool = getPool(category, filters)
   let nextSeen = seen
   let choices = pool.filter((q) => !seen.includes(q.id))
 

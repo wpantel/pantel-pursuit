@@ -3,7 +3,16 @@ import QuestionCard from './components/QuestionCard'
 import Settings from './components/Settings'
 import TwoColorChoice from './components/TwoColorChoice'
 import Wheel from './components/Wheel'
-import { CATEGORIES, LEVELS, QUESTIONS, type CategoryId, type LevelId, type Question } from './data'
+import {
+  CATEGORIES,
+  LEVELS,
+  QUESTION_SETS,
+  QUESTIONS,
+  type CategoryId,
+  type LevelId,
+  type Question,
+  type QuestionSetId,
+} from './data'
 import { drawQuestion, getPool } from './lib/game'
 import { useStoredState } from './lib/useStoredState'
 
@@ -18,12 +27,14 @@ type View =
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean'
 const isLevels = (v: unknown): v is LevelId[] =>
   Array.isArray(v) && v.every((id) => LEVELS.some((l) => l.id === id))
+const isQuestionSet = (v: unknown): v is QuestionSetId => QUESTION_SETS.some((s) => s.id === v)
 const isSeen = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === 'string')
 const isHeld = (v: unknown): v is Held => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 export default function App() {
   const [levels, setLevels] = useStoredState<LevelId[]>('wedge-trivia:levels', [], isLevels)
+  const [questionSet, setQuestionSet] = useStoredState<QuestionSetId>('wedge-trivia:set', 'mix', isQuestionSet)
   const [showDifficulty, setShowDifficulty] = useStoredState('wedge-trivia:show-difficulty', true, isBoolean)
   const [seen, setSeen] = useStoredState<string[]>('wedge-trivia:seen', [], isSeen)
   const [held, setHeld] = useStoredState<Held>('wedge-trivia:held', {}, isHeld)
@@ -32,16 +43,18 @@ export default function App() {
   const [pair, setPair] = useState<CategoryId[] | null>(null)
   const [confirmingReset, setConfirmingReset] = useState(false)
 
+  const filters = { levels, set: questionSet }
+
   const release = (category: CategoryId) => setHeld((h) => ({ ...h, [category]: undefined }))
 
-  /** Open each category's held question if it fits the chosen levels, or draw a new one. */
+  /** Open each category's held question if it fits the filters, or draw a new one. */
   const openQuestions = (categories: CategoryId[]) => {
     let nextSeen = seen
     const nextHeld = { ...held }
     const questions = categories.map((category) => {
-      const waiting = getPool(category, levels).find((q) => q.id === held[category])
+      const waiting = getPool(category, filters).find((q) => q.id === held[category])
       if (waiting) return waiting
-      const result = drawQuestion(category, levels, nextSeen)
+      const result = drawQuestion(category, filters, nextSeen)
       nextSeen = result.seen
       nextHeld[category] = result.question.id
       return result.question
@@ -73,7 +86,7 @@ export default function App() {
   }
 
   const nextQuestion = (current: Question) => {
-    const result = drawQuestion(current.category, levels, seen, current.id)
+    const result = drawQuestion(current.category, filters, seen, current.id)
     setSeen(result.seen)
     setHeld((h) => ({ ...h, [current.category]: result.question.id }))
     setView({ screen: 'question', question: result.question })
@@ -100,7 +113,7 @@ export default function App() {
 
   if (view.screen === 'question') {
     const { question } = view
-    const unseen = getPool(question.category, levels).filter((q) => !seen.includes(q.id)).length
+    const unseen = getPool(question.category, filters).filter((q) => !seen.includes(q.id)).length
     return (
       <main>
         <QuestionCard
@@ -133,6 +146,8 @@ export default function App() {
         {pair ? 'Cancel two colors' : 'Two colors'}
       </button>
       <Settings
+        questionSet={questionSet}
+        onQuestionSetChange={setQuestionSet}
         levels={levels}
         onLevelsChange={setLevels}
         showDifficulty={showDifficulty}

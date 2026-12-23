@@ -1,6 +1,6 @@
 # Pantel Pursuit
 
-A trivia question picker: six categories, five difficulty levels, 500 questions. Built with Vite, React and TypeScript.
+A trivia question picker: six categories, five difficulty levels, 1,000 questions (500 of them about Canada). Built with Vite, React and TypeScript.
 
 ## Run it locally
 
@@ -16,7 +16,8 @@ Then open http://localhost:5173.
 ## Where things are
 
 - `src/data/questions.json`: the questions. Add one by copying a line and giving it a new, unique `id`. Don't change existing ids, because players' browsers use them to remember what they've seen.
-- `src/data/index.ts`: category names, wedge colors and difficulty levels.
+  Set `region` to `canada` for questions about Canada and `world` for everything else.
+- `src/data/index.ts`: category names, wedge colors, difficulty levels and question sets.
 - `src/lib/game.ts`: how the next question is chosen.
 - `src/App.tsx` and `src/components/`: the screens.
 
