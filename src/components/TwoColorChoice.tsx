@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Question } from '../data'
+import BackButton from './BackButton'
 import CardTop, { cardColors } from './CardTop'
 
 interface Props {
@@ -40,9 +41,7 @@ export default function TwoColorChoice({ questions, showDifficulty, onChoose, on
         ))}
       </div>
       <div className="bar">
-        <button type="button" onClick={onBack}>
-          Back to wheel
-        </button>
+        <BackButton onClick={onBack} />
       </div>
     </main>
   )
