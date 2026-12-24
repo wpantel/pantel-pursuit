@@ -1,6 +1,6 @@
 # Pantel Pursuit
 
-A trivia question picker: six categories, five difficulty levels, 2,000 questions (500 of them about Canada). Built with Vite, React and TypeScript.
+A trivia question picker: six categories, five difficulty levels, 2,000 questions (300 of them about Canada). Built with Vite, React and TypeScript.
 
 ## Run it locally
 
