@@ -166,10 +166,10 @@ export default function App() {
           onUnflag={toggleFlag}
         />
       </header>
+      <h1 ref={prompt} className="prompt" tabIndex={-1} aria-live="polite">
+        {!pair ? 'Pick a wedge' : pair.length === 0 ? 'Pick two wedges' : 'Pick one more'}
+      </h1>
       <div className="stage">
-        <h1 ref={prompt} className="prompt" tabIndex={-1} aria-live="polite">
-          {!pair ? 'Pick a wedge' : pair.length === 0 ? 'Pick two wedges' : 'Pick one more'}
-        </h1>
         <Wheel selected={pair ?? []} onPick={pickWedge} />
       </div>
       <div className="bar segments" role="group" aria-label="Colors on the tile">
