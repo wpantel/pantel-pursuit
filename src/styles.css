@@ -31,10 +31,7 @@ main {
   height: 100vh;
   height: 100dvh;
   min-height: 560px;
-  max-width: 520px;
-  max-height: 960px;
-  margin: auto;
-  padding: max(20px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -43,7 +40,8 @@ main {
 
 /* Home */
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: nowrap; }
+header > p { font-size: clamp(25px, 7.5vw, 30px); line-height: 1; font-weight: 700; white-space: nowrap; }
+.home .prompt { font-size: 22px; }
 .settings-button {
   display: flex;
   align-items: center;
@@ -56,10 +54,11 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
   box-shadow: 0 4px 0 var(--table-edge);
 }
 .settings-button svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+/* A size container, so the wheel can fill whichever of its width and height runs out first. */
+.stage { flex: 1; container-type: size; display: grid; place-items: center; }
 
 /* Wheel */
-.wheel { display: block; width: min(100%, 58vh); overflow: visible; touch-action: manipulation; }
+.wheel { display: block; width: min(100cqw, 100cqh * 424 / 428); overflow: visible; touch-action: manipulation; }
 .wheel g { outline: none; }
 .wheel text { font-weight: 600; font-size: 18px; text-anchor: middle; }
 .wheel .hub text { font-size: 17px; }
@@ -121,13 +120,14 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
 .flag-button svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .flag-button[aria-pressed='true'] .flag-cloth { fill: currentColor; }
 
-.question { flex: 1; display: grid; align-content: center; padding: 18px 24px; font-size: clamp(28px, 8vw, 36px); line-height: 1.18; font-weight: 600; text-wrap: balance; }
+.question { flex: 1; display: grid; align-content: center; padding: 18px 24px; font-size: clamp(28px, 5cqw + 3cqh, 72px); line-height: 1.18; font-weight: 600; text-wrap: balance; }
 
-.playing { perspective: 1400px; }
+.playing { perspective: 1400px; overflow: clip; }
 .card { flex: 1; position: relative; margin-bottom: 10px; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.3, 0.1, 0.2, 1); animation: deal 0.28s ease-out; }
 @keyframes deal { from { transform: translateY(36px); opacity: 0; } }
 .card.flipped { transform: rotateY(180deg); }
 .face {
+  container-type: size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -142,7 +142,7 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
 .front:not(:has(.choices)) { cursor: pointer; }
 .back { transform: rotateY(180deg); }
 .answer { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 24px; font-size: 18px; }
-.answer h1 { font-size: clamp(36px, 11vw, 50px); line-height: 1.08; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.answer h1 { font-size: clamp(36px, 7cqw + 4cqh, 96px); line-height: 1.08; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
 
 .choices { display: grid; gap: 10px; padding: 0 18px 16px; }
 .choices button {
@@ -164,9 +164,9 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
 
 /* Two-color tile */
 .options { flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 22px; margin-bottom: 8px; }
-.option { display: flex; flex-direction: column; overflow: hidden; text-align: left; border-radius: 28px; background: var(--paper); box-shadow: 0 9px 0 var(--c-edge); }
+.option { container-type: size; display: flex; flex-direction: column; overflow: hidden; text-align: left; border-radius: 28px; background: var(--paper); box-shadow: 0 9px 0 var(--c-edge); }
 .option .card-top { width: 100%; }
-.option .question { padding: 12px 20px; font-size: 23px; }
+.option .question { padding: 12px 20px; font-size: clamp(23px, 4cqw + 2cqh, 44px); }
 .option-choices { margin-top: 8px; font-size: 16px; font-weight: 500; line-height: 1.3; }
 
 /* Settings panel */
@@ -222,13 +222,64 @@ dialog::backdrop { background: #0007; }
 }
 @media (max-height: 640px) {
   main { gap: 10px; }
-  .stage { gap: 12px; }
   .card-top { min-height: 0; padding-block: 9px; }
   .face .question { padding-block: 8px; }
   .face:has(.choices) .question { font-size: 23px; }
   .choices { gap: 7px; padding-bottom: 8px; }
   .choices button { min-height: 44px; }
   .choices p { min-height: 40px; }
+  .answer { gap: 8px; padding-block: 10px; }
+  .option .question { padding-block: 6px; font-size: 19px; }
+  .option-choices { margin-top: 4px; font-size: 14px; }
+}
+@media (max-height: 480px) {
+  .answer h1 { font-size: 30px; }
+}
+
+/* Tablets and computers: bigger controls, and Settings opens from its button in the corner. */
+@media (min-width: 700px) and (min-height: 600px) {
+  main { gap: 20px; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  header > p { font-size: 44px; }
+  .prompt { font-size: 44px; }
+  .home .prompt { font-size: 28px; }
+  .settings-button { min-height: 52px; padding: 0 20px; font-size: 18px; border-radius: 26px; }
+  .home .segments button { min-height: 60px; font-size: 20px; }
+  .bar:not(.segments) button { min-height: 68px; font-size: 22px; }
+
+  .card-top { min-height: 92px; padding: 18px 28px; gap: 14px; }
+  .pie { width: 38px; }
+  .card-names { font-size: 18px; }
+  .card-names strong { font-size: 27px; }
+  .flag-button svg { width: 24px; }
+  .question, .answer { padding-inline: 40px; }
+  .answer { font-size: 24px; }
+  .choices { gap: 14px; padding: 0 32px 24px; }
+  .choices button { min-height: 68px; padding-inline: 24px; font-size: 24px; }
+  .choices p { font-size: 21px; }
+  .option .question { padding-inline: 28px; }
+  .option-choices { font-size: 21px; }
+
+  dialog { max-width: 440px; max-height: calc(100% - 48px); margin: 24px 24px auto auto; border-radius: 28px; }
+  @keyframes rise { from { transform: translateY(-16px); opacity: 0; } }
+}
+
+/* Wide screens: the wheel takes the full height, and everything else moves into the corners around it. */
+@media (min-aspect-ratio: 5/4) {
+  main { min-height: 340px; }
+  .home { display: grid; grid-template: auto auto 1fr / 1fr 1fr; }
+  .home header { display: contents; }
+  .home :is(header > p, .settings-button, .prompt, .bar) { z-index: 1; }
+  .home header > p { grid-area: 1 / 1; place-self: center start; }
+  .settings-button { grid-area: 1 / 2; justify-self: end; }
+  .home .prompt { grid-area: 2 / 1; justify-self: start; }
+  .home :is(header > p, .prompt) { pointer-events: none; }
+  .stage { grid-area: 1 / 1 / -1 / -1; }
+  .home .bar { grid-area: 3 / 2; place-self: end; flex-direction: column; }
+  .home .segments button { flex: none; padding-inline: 18px; }
+
+  .options { grid-template: 1fr / 1fr 1fr; }
+  .choices { grid-template-columns: 1fr 1fr; }
+  .choices p { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
