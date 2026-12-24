@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import QuestionCard from './components/QuestionCard'
 import Settings from './components/Settings'
 import TwoColorChoice from './components/TwoColorChoice'
 import Wheel from './components/Wheel'
 import {
-  CATEGORIES,
   LEVELS,
   QUESTION_SETS,
   QUESTIONS,
@@ -35,13 +34,29 @@ const isHeld = (v: unknown): v is Held => typeof v === 'object' && v !== null &&
 export default function App() {
   const [levels, setLevels] = useStoredState<LevelId[]>('wedge-trivia:levels', [], isLevels)
   const [questionSet, setQuestionSet] = useStoredState<QuestionSetId>('wedge-trivia:set', 'mix', isQuestionSet)
-  const [showDifficulty, setShowDifficulty] = useStoredState('wedge-trivia:show-difficulty', true, isBoolean)
+  // A new key: browsers saved the old default (on), which would hide the new one (off).
+  const [showDifficulty, setShowDifficulty] = useStoredState('wedge-trivia:difficulty-first', false, isBoolean)
   const [seen, setSeen] = useStoredState<string[]>('wedge-trivia:seen', [], isSeen)
   const [held, setHeld] = useStoredState<Held>('wedge-trivia:held', {}, isHeld)
   const [view, setView] = useState<View>({ screen: 'wheel' })
   /** Wedges tapped so far for a two-color tile, or null on a normal turn. */
   const [pair, setPair] = useState<CategoryId[] | null>(null)
-  const [confirmingReset, setConfirmingReset] = useState(false)
+  const prompt = useRef<HTMLHeadingElement>(null)
+
+  const onWheel = view.screen === 'wheel'
+
+  // The phone's back button returns to the wheel instead of leaving the site.
+  useEffect(() => {
+    const showWheel = () => setView({ screen: 'wheel' })
+    window.addEventListener('popstate', showWheel)
+    return () => window.removeEventListener('popstate', showWheel)
+  }, [])
+
+  const leftWheel = useRef(false)
+  useEffect(() => {
+    if (!onWheel) leftWheel.current = true
+    else if (leftWheel.current) prompt.current?.focus({ preventScroll: true })
+  }, [onWheel])
 
   const filters = { levels, set: questionSet }
 
@@ -61,12 +76,12 @@ export default function App() {
     })
     setSeen(nextSeen)
     setHeld(nextHeld)
-    setConfirmingReset(false)
     return questions
   }
 
   const pickWedge = (category: CategoryId) => {
     if (!pair) {
+      history.pushState(null, '')
       const [question] = openQuestions([category])
       setView({ screen: 'question', question })
     } else if (pair.includes(category)) {
@@ -74,15 +89,11 @@ export default function App() {
     } else if (pair.length === 0) {
       setPair([category])
     } else {
+      history.pushState(null, '')
       const [first, second] = openQuestions([pair[0], category])
       setView({ screen: 'choice', questions: [first, second] })
       setPair(null)
     }
-  }
-
-  const pickRandom = () => {
-    const options = CATEGORIES.filter((c) => !pair?.includes(c.id))
-    pickWedge(options[Math.floor(Math.random() * options.length)].id)
   }
 
   const nextQuestion = (current: Question) => {
@@ -92,93 +103,71 @@ export default function App() {
     setView({ screen: 'question', question: result.question })
   }
 
-  const backToWheel = () => setView({ screen: 'wheel' })
+  const backToWheel = () => {
+    setView({ screen: 'wheel' })
+    history.back()
+  }
 
   if (view.screen === 'choice') {
     return (
-      <main>
-        <TwoColorChoice
-          questions={view.questions}
-          showDifficulty={showDifficulty}
-          onChoose={(question) => {
-            // Everyone has heard the other question, so it stays seen and won't come back.
-            view.questions.forEach((q) => q !== question && release(q.category))
-            setView({ screen: 'question', question })
-          }}
-          onBack={backToWheel}
-        />
-      </main>
+      <TwoColorChoice
+        questions={view.questions}
+        showDifficulty={showDifficulty}
+        onChoose={(question) => {
+          // Everyone has heard the other question, so it stays seen and won't come back.
+          view.questions.forEach((q) => q !== question && release(q.category))
+          setView({ screen: 'question', question })
+        }}
+        onBack={backToWheel}
+      />
     )
   }
 
   if (view.screen === 'question') {
     const { question } = view
-    const unseen = getPool(question.category, filters).filter((q) => !seen.includes(q.id)).length
     return (
-      <main>
-        <QuestionCard
-          key={question.id}
-          question={question}
-          unseen={unseen}
-          showDifficulty={showDifficulty}
-          onReveal={() => release(question.category)}
-          onNext={() => nextQuestion(question)}
-          onBack={backToWheel}
-        />
-      </main>
+      <QuestionCard
+        key={question.id}
+        question={question}
+        showDifficulty={showDifficulty}
+        onReveal={() => release(question.category)}
+        onNext={() => nextQuestion(question)}
+        onBack={backToWheel}
+      />
     )
   }
 
-  const seenCount = QUESTIONS.filter((q) => seen.includes(q.id)).length
-
   return (
-    <main>
-      <h1 aria-live="polite">
-        {!pair ? 'Pick a wedge' : pair.length === 0 ? 'Pick two wedges' : 'Pick one more'}
-      </h1>
-      <Wheel selected={pair ?? []} onPick={pickWedge} onRandom={pickRandom} />
-      <button
-        type="button"
-        className="two-color"
-        aria-pressed={pair !== null}
-        onClick={() => setPair(pair ? null : [])}
-      >
-        {pair ? 'Cancel two colors' : 'Two colors'}
-      </button>
-      <Settings
-        questionSet={questionSet}
-        onQuestionSetChange={setQuestionSet}
-        levels={levels}
-        onLevelsChange={setLevels}
-        showDifficulty={showDifficulty}
-        onShowDifficultyChange={setShowDifficulty}
-      />
-      <div className="progress">
-        <span>
-          {seenCount} of {QUESTIONS.length} questions seen
-        </span>
-        {seenCount > 0 &&
-          (confirmingReset ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeen([])
-                  setHeld({})
-                  setConfirmingReset(false)
-                }}
-              >
-                Yes, start over
-              </button>
-              <button type="button" onClick={() => setConfirmingReset(false)}>
-                Cancel
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setConfirmingReset(true)}>
-              Start over
-            </button>
-          ))}
+    <main className="home">
+      <header>
+        <p>Pantel Pursuit</p>
+        <Settings
+          questionSet={questionSet}
+          onQuestionSetChange={setQuestionSet}
+          levels={levels}
+          onLevelsChange={setLevels}
+          showDifficulty={showDifficulty}
+          onShowDifficultyChange={setShowDifficulty}
+          seenCount={QUESTIONS.filter((q) => seen.includes(q.id)).length}
+          onStartOver={() => {
+            setSeen([])
+            setHeld({})
+          }}
+        />
+      </header>
+      <div className="stage">
+        <h1 ref={prompt} className="prompt" tabIndex={-1} aria-live="polite">
+          {!pair ? 'Pick a wedge' : pair.length === 0 ? 'Pick two wedges' : 'Pick one more'}
+        </h1>
+        <Wheel selected={pair ?? []} onPick={pickWedge} />
+      </div>
+      <div className="bar segments" role="group" aria-label="Colors on the tile">
+        <button type="button" aria-pressed={!pair} onClick={() => setPair(null)}>
+          One color
+        </button>
+        <button type="button" aria-pressed={!!pair} onClick={() => setPair(pair ?? [])}>
+          Two colors
+        </button>
       </div>
     </main>
   )
