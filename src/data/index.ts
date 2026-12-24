@@ -41,6 +41,10 @@ export interface Question {
   level: LevelId
   question: string
   answer: string
+  /** Multiple choice, or ['True', 'False']. One must match `answer` exactly. Left out for open answers. */
+  choices?: string[]
+  /** Extra detail shown once the question has been answered. */
+  note?: string
 }
 
 export const QUESTIONS = questionData as Question[]

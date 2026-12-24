@@ -38,7 +38,12 @@ export default function TwoColorChoice({ questions, showDifficulty, onChoose, on
               {question.region === 'canada' && <span className="card-tag">Canada</span>}
               {showDifficulty && <span className="card-level">{level.name}</span>}
             </span>
-            <span className="card-question">{question.question}</span>
+            <span className="card-question">
+              {question.question}
+              {question.choices && question.choices[0] !== 'True' && (
+                <span className="choice-options">{question.choices.join(' / ')}</span>
+              )}
+            </span>
             <span className="choice-pick">Answer this one</span>
           </button>
         )
