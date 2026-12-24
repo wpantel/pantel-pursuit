@@ -14,6 +14,7 @@ import {
 } from './data'
 import { drawQuestion, getPool } from './lib/game'
 import { useStoredState } from './lib/useStoredState'
+import { useWakeLock } from './lib/useWakeLock'
 
 /** Unanswered question ids by category, so going back to the wheel doesn't lose them. */
 type Held = Partial<Record<CategoryId, string>>
@@ -27,7 +28,7 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean'
 const isLevels = (v: unknown): v is LevelId[] =>
   Array.isArray(v) && v.every((id) => LEVELS.some((l) => l.id === id))
 const isQuestionSet = (v: unknown): v is QuestionSetId => QUESTION_SETS.some((s) => s.id === v)
-const isSeen = (v: unknown): v is string[] =>
+const isIdList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === 'string')
 const isHeld = (v: unknown): v is Held => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -36,12 +37,15 @@ export default function App() {
   const [questionSet, setQuestionSet] = useStoredState<QuestionSetId>('wedge-trivia:set', 'mix', isQuestionSet)
   // A new key: browsers saved the old default (on), which would hide the new one (off).
   const [showDifficulty, setShowDifficulty] = useStoredState('wedge-trivia:difficulty-first', false, isBoolean)
-  const [seen, setSeen] = useStoredState<string[]>('wedge-trivia:seen', [], isSeen)
+  const [seen, setSeen] = useStoredState<string[]>('wedge-trivia:seen', [], isIdList)
+  const [flagged, setFlagged] = useStoredState<string[]>('wedge-trivia:flagged', [], isIdList)
   const [held, setHeld] = useStoredState<Held>('wedge-trivia:held', {}, isHeld)
   const [view, setView] = useState<View>({ screen: 'wheel' })
   /** Wedges tapped so far for a two-color tile, or null on a normal turn. */
   const [pair, setPair] = useState<CategoryId[] | null>(null)
   const prompt = useRef<HTMLHeadingElement>(null)
+
+  useWakeLock()
 
   const onWheel = view.screen === 'wheel'
 
@@ -58,7 +62,10 @@ export default function App() {
     else if (leftWheel.current) prompt.current?.focus({ preventScroll: true })
   }, [onWheel])
 
-  const filters = { levels, set: questionSet }
+  const filters = { levels, set: questionSet, flagged }
+
+  const toggleFlag = (id: string) =>
+    setFlagged((f) => (f.includes(id) ? f.filter((other) => other !== id) : [...f, id]))
 
   const release = (category: CategoryId) => setHeld((h) => ({ ...h, [category]: undefined }))
 
@@ -130,6 +137,8 @@ export default function App() {
         key={question.id}
         question={question}
         showDifficulty={showDifficulty}
+        flagged={flagged.includes(question.id)}
+        onToggleFlag={() => toggleFlag(question.id)}
         onReveal={() => release(question.category)}
         onNext={() => nextQuestion(question)}
         onBack={backToWheel}
@@ -153,6 +162,8 @@ export default function App() {
             setSeen([])
             setHeld({})
           }}
+          flagged={QUESTIONS.filter((q) => flagged.includes(q.id))}
+          onUnflag={toggleFlag}
         />
       </header>
       <div className="stage">

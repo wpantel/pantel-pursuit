@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Pantel Pursuit",
+  "short_name": "Pantel Pursuit",
+  "description": "Trivia questions for game night: 2,000 questions in six categories.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#c5dbe8",
+  "theme_color": "#c5dbe8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

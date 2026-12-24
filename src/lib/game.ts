@@ -4,16 +4,21 @@ import { QUESTIONS, type CategoryId, type LevelId, type Question, type QuestionS
 export interface Filters {
   levels: LevelId[]
   set: QuestionSetId
+  /** Ids of questions someone marked as bad, which are no longer asked. */
+  flagged: string[]
 }
 
 /** Questions in a category that fit the filters. */
-export function getPool(category: CategoryId, { levels, set }: Filters): Question[] {
-  return QUESTIONS.filter(
+export function getPool(category: CategoryId, { levels, set, flagged }: Filters): Question[] {
+  const pool = QUESTIONS.filter(
     (q) =>
       q.category === category &&
       (set === 'mix' || q.region === set) &&
       (levels.length === 0 || levels.includes(q.level)),
   )
+  const good = pool.filter((q) => !flagged.includes(q.id))
+  // If every question is flagged, asking one beats having nothing to ask.
+  return good.length > 0 ? good : pool
 }
 
 /**
@@ -33,7 +38,7 @@ export function drawQuestion(
   if (choices.length === 0) {
     const poolIds = new Set(pool.map((q) => q.id))
     nextSeen = seen.filter((id) => !poolIds.has(id))
-    choices = pool.filter((q) => q.id !== currentId)
+    choices = pool.length > 1 ? pool.filter((q) => q.id !== currentId) : pool
   }
 
   const question = choices[Math.floor(Math.random() * choices.length)]

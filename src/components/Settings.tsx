@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { LEVELS, QUESTION_SETS, QUESTIONS, type LevelId, type QuestionSetId } from '../data'
+import { LEVELS, QUESTION_SETS, QUESTIONS, type LevelId, type Question, type QuestionSetId } from '../data'
+import FlaggedList from './FlaggedList'
 
 interface Props {
   questionSet: QuestionSetId
@@ -11,6 +12,8 @@ interface Props {
   onShowDifficultyChange: (show: boolean) => void
   seenCount: number
   onStartOver: () => void
+  flagged: Question[]
+  onUnflag: (id: string) => void
 }
 
 /** The Settings button and the panel it opens. */
@@ -23,6 +26,8 @@ export default function Settings({
   onShowDifficultyChange,
   seenCount,
   onStartOver,
+  flagged,
+  onUnflag,
 }: Props) {
   const panel = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -140,6 +145,8 @@ export default function Settings({
                 </button>
               ))}
           </div>
+
+          {flagged.length > 0 && <FlaggedList questions={flagged} onUnflag={onUnflag} />}
         </div>
       </dialog>
     </>
