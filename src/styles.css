@@ -115,6 +115,12 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
 .pie { flex: none; width: 28px; }
 .card-names { display: grid; font-size: 15px; }
 .card-names strong { font-size: 21px; line-height: 1.2; font-weight: 600; }
+/* The flag is small, but its tap area is full size. */
+.flag-button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -12px -8px auto; border-radius: 22px; }
+.flag-button:focus-visible { outline-color: currentColor; outline-offset: -4px; }
+.flag-button svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.flag-button[aria-pressed='true'] .flag-cloth { fill: currentColor; }
+
 .question { flex: 1; display: grid; align-content: center; padding: 18px 24px; font-size: clamp(28px, 8vw, 36px); line-height: 1.18; font-weight: 600; text-wrap: balance; }
 
 .playing { perspective: 1400px; }
@@ -199,6 +205,14 @@ dialog::backdrop { background: #0007; }
 
 .progress { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 14px; min-height: 44px; font-size: 15px; }
 .confirm { display: flex; gap: 18px; }
+
+.flagged { font-size: 15px; }
+.flagged summary { min-height: 44px; align-content: center; cursor: pointer; }
+.flagged ul { margin: 0; padding: 0 14px; list-style: none; border-radius: 18px; background: var(--paper); }
+.flagged li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; }
+.flagged li + li { border-top: 1px solid #dde6eb; }
+.flagged li .link { flex: none; }
+.flagged b { display: block; font-weight: 700; }
 
 /* Small phones */
 @media (max-width: 359px) {

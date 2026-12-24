@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { Question } from '../data'
 import BackButton from './BackButton'
 import CardTop, { cardColors } from './CardTop'
+import FlagButton from './FlagButton'
 
 interface Props {
   question: Question
   showDifficulty: boolean
+  flagged: boolean
+  onToggleFlag: () => void
   onReveal: () => void
   onNext: () => void
   onBack: () => void
@@ -15,7 +18,15 @@ interface Props {
 const FLIP_MS = 600
 
 /** Render with key={question.id} so each question starts with its answer hidden. */
-export default function QuestionCard({ question, showDifficulty, onReveal, onNext, onBack }: Props) {
+export default function QuestionCard({
+  question,
+  showDifficulty,
+  flagged,
+  onToggleFlag,
+  onReveal,
+  onNext,
+  onBack,
+}: Props) {
   const [revealed, setRevealed] = useState(false)
   const [picked, setPicked] = useState<string>()
   const revealedAt = useRef(-FLIP_MS)
@@ -41,11 +52,18 @@ export default function QuestionCard({ question, showDifficulty, onReveal, onNex
     if (performance.now() - revealedAt.current >= FLIP_MS) onNext()
   }
 
+  /** The strip once the answer is showing, which is when a bad question gives itself away. */
+  const answeredTop = (
+    <CardTop question={question} showLevel status={flagged ? "Won't come up again" : undefined}>
+      <FlagButton flagged={flagged} onToggle={onToggleFlag} />
+    </CardTop>
+  )
+
   return (
     <main className="playing" style={cardColors(question)}>
       <div className={flipped ? 'card flipped' : 'card'}>
         <div className="face front" inert={flipped} onClick={choices ? undefined : reveal}>
-          <CardTop question={question} showLevel={showDifficulty || revealed} />
+          {choices && revealed ? answeredTop : <CardTop question={question} showLevel={showDifficulty || revealed} />}
           <h1 ref={front} className="question" tabIndex={-1}>
             {question.question}
           </h1>
@@ -85,7 +103,7 @@ export default function QuestionCard({ question, showDifficulty, onReveal, onNex
         </div>
         {!choices && (
           <div className="face back" inert={!flipped}>
-            <CardTop question={question} showLevel />
+            {answeredTop}
             <div className="answer">
               <p>{question.question}</p>
               <h1 ref={back} tabIndex={-1}>

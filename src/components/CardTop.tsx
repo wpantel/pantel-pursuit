@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { CATEGORIES, LEVELS, type Question } from '../data'
 
 const categoryOf = (question: Question) => CATEGORIES.find((c) => c.id === question.category)!
@@ -9,8 +9,17 @@ export const cardColors = (question: Question) => {
   return { '--c': color, '--t': text } as CSSProperties
 }
 
+interface Props {
+  question: Question
+  showLevel: boolean
+  /** Replaces the region and difficulty for as long as it's set. */
+  status?: string
+  /** A small control at the right end. */
+  children?: ReactNode
+}
+
 /** The colored strip on a card: category, region and, when allowed, difficulty. */
-export default function CardTop({ question, showLevel }: { question: Question; showLevel: boolean }) {
+export default function CardTop({ question, showLevel, status, children }: Props) {
   const category = categoryOf(question)
   const details = [
     question.region === 'canada' && 'Canada',
@@ -29,8 +38,9 @@ export default function CardTop({ question, showLevel }: { question: Question; s
       </svg>
       <span className="card-names">
         <strong>{category.name}</strong>
-        <span>{details.join(', ')}</span>
+        <span aria-live="polite">{status ?? details.join(', ')}</span>
       </span>
+      {children}
     </span>
   )
 }
