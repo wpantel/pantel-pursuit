@@ -101,6 +101,8 @@ header > p { font-size: 25px; line-height: 1; font-weight: 700; white-space: now
   transition: transform 0.08s, box-shadow 0.08s;
 }
 .bar:not(.segments) button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge, var(--table-edge)); }
+.back-button { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.back-button svg { flex: none; width: 17px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .bar:not(.segments) .primary { --edge: var(--c-edge); background: var(--c); color: var(--t); }
 
 .segments { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: var(--well); }
@@ -199,6 +201,11 @@ dialog::backdrop { background: #0007; }
 .confirm { display: flex; gap: 18px; }
 
 /* Small phones */
+@media (max-width: 359px) {
+  .bar:not(.segments) button { font-size: 16px; }
+  .back-button { gap: 5px; }
+  .back-button svg { width: 14px; }
+}
 @media (max-height: 640px) {
   main { gap: 10px; }
   .stage { gap: 12px; }

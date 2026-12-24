@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Question } from '../data'
+import BackButton from './BackButton'
 import CardTop, { cardColors } from './CardTop'
 
 interface Props {
@@ -97,9 +98,7 @@ export default function QuestionCard({ question, showDifficulty, onReveal, onNex
       </div>
       {/* Back always stays on the left. Only the right button changes. */}
       <div className="bar">
-        <button type="button" onClick={onBack}>
-          Back to wheel
-        </button>
+        <BackButton onClick={onBack} />
         {revealed || choices ? (
           <button type="button" className="primary" onClick={next}>
             Next question
