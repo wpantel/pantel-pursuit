@@ -1,105 +1,115 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { CATEGORIES, LEVELS, type Question } from '../data'
+import { useEffect, useRef, useState } from 'react'
+import type { Question } from '../data'
+import CardTop, { cardColors } from './CardTop'
 
 interface Props {
   question: Question
-  unseen: number
   showDifficulty: boolean
   onReveal: () => void
   onNext: () => void
   onBack: () => void
 }
 
+/** Longer than a double tap, and about as long as the card takes to flip. */
+const FLIP_MS = 600
+
 /** Render with key={question.id} so each question starts with its answer hidden. */
-export default function QuestionCard({ question, unseen, showDifficulty, onReveal, onNext, onBack }: Props) {
+export default function QuestionCard({ question, showDifficulty, onReveal, onNext, onBack }: Props) {
   const [revealed, setRevealed] = useState(false)
   const [picked, setPicked] = useState<string>()
-  const openCard = useRef<HTMLButtonElement>(null)
-  const choiceCard = useRef<HTMLDivElement>(null)
-  const category = CATEGORIES.find((c) => c.id === question.category)!
-  const level = LEVELS.find((l) => l.id === question.level)!
+  const revealedAt = useRef(-FLIP_MS)
+  const front = useRef<HTMLHeadingElement>(null)
+  const back = useRef<HTMLHeadingElement>(null)
+  const { choices } = question
+  const flipped = revealed && !choices
 
   useEffect(() => {
-    const card = openCard.current ?? choiceCard.current
-    card?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }, [])
+    const heading = flipped ? back : front
+    heading.current?.focus({ preventScroll: true })
+  }, [flipped])
 
   const reveal = () => {
+    if (revealed) return
+    revealedAt.current = performance.now()
     setRevealed(true)
     onReveal()
   }
 
-  const top = (
-    <span className="card-top">
-      <span>{category.name}</span>
-      {question.region === 'canada' && <span className="card-tag">Canada</span>}
-      {(showDifficulty || revealed) && <span className="card-level">{level.name}</span>}
-    </span>
-  )
+  const next = () => {
+    // "Next question" replaces "Show answer" in the same spot, so a double tap must not skip the answer.
+    if (performance.now() - revealedAt.current >= FLIP_MS) onNext()
+  }
 
   return (
-    <section className="play" style={{ '--c': category.color, '--t': category.text } as CSSProperties}>
-      {question.choices ? (
-        <div ref={choiceCard} className="card" role="group" aria-labelledby="question-text" tabIndex={-1}>
-          {top}
-          <span id="question-text" className="card-question">
+    <main className="playing" style={cardColors(question)}>
+      <div className={flipped ? 'card flipped' : 'card'}>
+        <div className="face front" inert={flipped} onClick={choices ? undefined : reveal}>
+          <CardTop question={question} showLevel={showDifficulty || revealed} />
+          <h1 ref={front} className="question" tabIndex={-1}>
             {question.question}
-          </span>
-          <span className="card-choices">
-            {question.choices.map((choice) => {
-              const right = revealed && choice === question.answer
-              const wrong = choice === picked && !right
-              return (
-                <button
-                  key={choice}
-                  type="button"
-                  className={right ? 'right' : wrong ? 'wrong' : undefined}
-                  aria-disabled={revealed}
-                  onClick={() => {
-                    if (revealed) return
-                    setPicked(choice)
-                    reveal()
-                  }}
-                >
-                  <span>{choice}</span>
-                  {right && <span aria-hidden="true">✓</span>}
-                  {wrong && <span aria-hidden="true">✗</span>}
-                </button>
-              )
-            })}
-          </span>
-          <span className="card-result" aria-live="polite">
-            {revealed && (
-              <>
-                <strong>{picked === question.answer ? 'Correct!' : `Not quite. The answer is ${question.answer}.`}</strong>
-                {question.note && <span>{question.note}</span>}
-              </>
-            )}
-          </span>
+          </h1>
+          {choices && (
+            <div className="choices">
+              {choices.map((choice) => {
+                const right = revealed && choice === question.answer
+                const wrong = choice === picked && !right
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    className={right ? 'right' : wrong ? 'wrong' : undefined}
+                    aria-disabled={revealed}
+                    onClick={() => {
+                      if (revealed) return
+                      setPicked(choice)
+                      reveal()
+                    }}
+                  >
+                    <span>{choice}</span>
+                    {right && <b aria-hidden="true">✓</b>}
+                    {wrong && <b aria-hidden="true">✗</b>}
+                  </button>
+                )
+              })}
+              <p aria-live="polite">
+                {revealed && (
+                  <>
+                    {picked === question.answer ? 'Correct!' : `Not quite. The answer is ${question.answer}.`}{' '}
+                    {question.note}
+                  </>
+                )}
+              </p>
+            </div>
+          )}
         </div>
-      ) : (
-        <button ref={openCard} type="button" className={revealed ? 'card revealed' : 'card'} onClick={reveal}>
-          {top}
-          <span className="card-question">{question.question}</span>
-          <span className="card-answer" aria-live="polite">
-            {revealed ? question.answer : 'Tap to see the answer'}
-          </span>
-        </button>
-      )}
-      <div className="actions">
+        {!choices && (
+          <div className="face back" inert={!flipped}>
+            <CardTop question={question} showLevel />
+            <div className="answer">
+              <p>{question.question}</p>
+              <h1 ref={back} tabIndex={-1}>
+                {question.answer}
+              </h1>
+              {question.note && <p>{question.note}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+      {/* Back always stays on the left. Only the right button changes. */}
+      <div className="bar">
         <button type="button" onClick={onBack}>
           Back to wheel
         </button>
-        <button type="button" className="next" onClick={onNext}>
-          Next question
-        </button>
+        {revealed || choices ? (
+          <button type="button" className="primary" onClick={next}>
+            Next question
+          </button>
+        ) : (
+          <button type="button" className="primary" onClick={reveal}>
+            Show answer
+          </button>
+        )}
       </div>
-      <p className="note">
-        {unseen > 0
-          ? `${unseen} unseen in ${category.name}`
-          : `That's the last one. Next question starts ${category.name} over.`}
-      </p>
-    </section>
+    </main>
   )
 }
