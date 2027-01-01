@@ -21,11 +21,11 @@ export const CATEGORIES = [
   { id: 'sports', name: 'Sports & Leisure', lines: ['Sports &', 'Leisure'], color: '#db622a', text: DARK },
 ] as const
 
-/** Which questions are in play. World is everything that isn't in the Canada set. */
+/** Question sets, which can be played in any combination. Each id is a question's `region`. */
 export const QUESTION_SETS = [
-  { id: 'mix', name: 'Mix' },
-  { id: 'canada', name: 'Canada only' },
-  { id: 'world', name: 'No Canada' },
+  { id: 'world', name: 'General' },
+  { id: 'canada', name: 'Canada' },
+  { id: 'personalized', name: 'Personalized' },
 ] as const
 
 export type QuestionSetId = (typeof QUESTION_SETS)[number]['id']
@@ -36,7 +36,7 @@ export type CategoryId = Category['id']
 export interface Question {
   /** Saved in players' browsers to track seen questions, so keep ids stable. */
   id: string
-  region: 'world' | 'canada'
+  region: QuestionSetId
   category: CategoryId
   level: LevelId
   question: string

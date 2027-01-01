@@ -1,19 +1,19 @@
 import { QUESTIONS, type CategoryId, type LevelId, type Question, type QuestionSetId } from '../data'
 
-/** What the player has chosen to be asked. No levels chosen means all of them. */
+/** What the player has chosen to be asked. No levels or sets chosen means all of them. */
 export interface Filters {
   levels: LevelId[]
-  set: QuestionSetId
+  sets: QuestionSetId[]
   /** Ids of questions someone marked as bad, which are no longer asked. */
   flagged: string[]
 }
 
 /** Questions in a category that fit the filters. */
-export function getPool(category: CategoryId, { levels, set, flagged }: Filters): Question[] {
+export function getPool(category: CategoryId, { levels, sets, flagged }: Filters): Question[] {
   const pool = QUESTIONS.filter(
     (q) =>
       q.category === category &&
-      (set === 'mix' || q.region === set) &&
+      (sets.length === 0 || sets.includes(q.region)) &&
       (levels.length === 0 || levels.includes(q.level)),
   )
   const good = pool.filter((q) => !flagged.includes(q.id))
