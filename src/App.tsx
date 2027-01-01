@@ -27,14 +27,28 @@ type View =
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean'
 const isLevels = (v: unknown): v is LevelId[] =>
   Array.isArray(v) && v.every((id) => LEVELS.some((l) => l.id === id))
-const isQuestionSet = (v: unknown): v is QuestionSetId => QUESTION_SETS.some((s) => s.id === v)
+const isQuestionSets = (v: unknown): v is QuestionSetId[] =>
+  Array.isArray(v) && v.every((id) => QUESTION_SETS.some((s) => s.id === id))
 const isIdList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === 'string')
 const isHeld = (v: unknown): v is Held => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** Carries over the choice saved when only one set could be picked: mix, canada or world (No Canada). */
+function getOldSets(): QuestionSetId[] {
+  try {
+    const old: unknown = JSON.parse(localStorage.getItem('wedge-trivia:set') ?? 'null')
+    if (old === 'canada') return ['canada']
+    if (old === 'world') return ['world', 'personalized']
+  } catch {
+    // Storage is blocked or unreadable: play every set.
+  }
+  return []
+}
+
 export default function App() {
   const [levels, setLevels] = useStoredState<LevelId[]>('wedge-trivia:levels', [], isLevels)
-  const [questionSet, setQuestionSet] = useStoredState<QuestionSetId>('wedge-trivia:set', 'mix', isQuestionSet)
+  const [oldSets] = useState(getOldSets)
+  const [sets, setSets] = useStoredState<QuestionSetId[]>('wedge-trivia:sets', oldSets, isQuestionSets)
   // A new key: browsers saved the old default (on), which would hide the new one (off).
   const [showDifficulty, setShowDifficulty] = useStoredState('wedge-trivia:difficulty-first', false, isBoolean)
   const [seen, setSeen] = useStoredState<string[]>('wedge-trivia:seen', [], isIdList)
@@ -62,7 +76,7 @@ export default function App() {
     else if (leftWheel.current) prompt.current?.focus({ preventScroll: true })
   }, [onWheel])
 
-  const filters = { levels, set: questionSet, flagged }
+  const filters = { levels, sets, flagged }
 
   const toggleFlag = (id: string) =>
     setFlagged((f) => (f.includes(id) ? f.filter((other) => other !== id) : [...f, id]))
@@ -151,8 +165,8 @@ export default function App() {
       <header>
         <p>Pantel Pursuit</p>
         <Settings
-          questionSet={questionSet}
-          onQuestionSetChange={setQuestionSet}
+          sets={sets}
+          onSetsChange={setSets}
           levels={levels}
           onLevelsChange={setLevels}
           showDifficulty={showDifficulty}

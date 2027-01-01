@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { LEVELS, QUESTION_SETS, QUESTIONS, type LevelId, type Question, type QuestionSetId } from '../data'
+import Checklist from './Checklist'
 import FlaggedList from './FlaggedList'
 
 interface Props {
-  questionSet: QuestionSetId
-  onQuestionSetChange: (set: QuestionSetId) => void
+  /** Empty means every set. */
+  sets: QuestionSetId[]
+  onSetsChange: (sets: QuestionSetId[]) => void
   /** Empty means every level. */
   levels: LevelId[]
   onLevelsChange: (levels: LevelId[]) => void
@@ -18,8 +20,8 @@ interface Props {
 
 /** The Settings button and the panel it opens. */
 export default function Settings({
-  questionSet,
-  onQuestionSetChange,
+  sets,
+  onSetsChange,
   levels,
   onLevelsChange,
   showDifficulty,
@@ -32,14 +34,6 @@ export default function Settings({
   const panel = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const [confirming, setConfirming] = useState(false)
-
-  const ticked = levels.length === 0 ? LEVELS.map((l) => l.id) : levels
-
-  const toggle = (id: LevelId) => {
-    const next = ticked.includes(id) ? ticked.filter((l) => l !== id) : [...ticked, id]
-    // Every level ticked is stored as an empty list.
-    onLevelsChange(next.length === LEVELS.length ? [] : next)
-  }
 
   const open = () => {
     setConfirming(false)
@@ -72,41 +66,8 @@ export default function Settings({
             </button>
           </div>
 
-          <h3 id="set-title">Questions</h3>
-          <div className="segments" role="group" aria-labelledby="set-title">
-            {QUESTION_SETS.map((set) => (
-              <button
-                key={set.id}
-                type="button"
-                aria-pressed={questionSet === set.id}
-                onClick={() => onQuestionSetChange(set.id)}
-              >
-                {set.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="levels-top">
-            <h3 id="levels-title">Difficulty</h3>
-            {levels.length > 0 && (
-              <button type="button" className="link" onClick={() => onLevelsChange([])}>
-                Select all
-              </button>
-            )}
-          </div>
-          <div className="levels" role="group" aria-labelledby="levels-title">
-            {LEVELS.map((level) => {
-              const checked = ticked.includes(level.id)
-              const last = checked && ticked.length === 1
-              return (
-                <label key={level.id}>
-                  <input type="checkbox" checked={checked} disabled={last} onChange={() => toggle(level.id)} />
-                  {level.name}
-                  {last && <span>Keep at least one</span>}
-                </label>
-              )
-            })}
-          </div>
+          <Checklist title="Questions" options={QUESTION_SETS} chosen={sets} onChange={onSetsChange} />
+          <Checklist title="Difficulty" options={LEVELS} chosen={levels} onChange={onLevelsChange} />
 
           <label className="switch">
             Show difficulty before the answer

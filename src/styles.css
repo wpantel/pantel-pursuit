@@ -178,24 +178,23 @@ dialog::backdrop { background: #0007; }
 .panel-top { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 0 8px; background: var(--panel); }
 .panel h2 { font-size: 24px; line-height: 1.2; font-weight: 600; }
 .panel h3 { margin-top: 8px; font-size: 15px; font-weight: 600; }
-.panel .segments button { font-size: 15px; }
 .done { min-height: 44px; padding: 0 18px; font-weight: 700; border-radius: 22px; background: var(--paper); }
 .link { min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
-/* A checklist, so it's clear that more than one level can be on. */
-.levels-top { display: flex; justify-content: space-between; align-items: baseline; min-height: 28px; }
-.levels-top .link { margin: -12px 0; }
-.levels { overflow: hidden; border-radius: 18px; background: var(--paper); }
-.levels label { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; cursor: pointer; }
-.levels label + label { border-top: 1px solid #dde6eb; }
-.levels label:has(:disabled) { cursor: default; }
-.levels label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; }
-.levels span { margin-left: auto; font-size: 14px; }
-.levels input { appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 2px solid #6f7f8b; border-radius: 8px; cursor: inherit; }
-.levels input::after { content: ''; width: 7px; height: 13px; margin-top: -3px; border: solid #fff; border-width: 0 3px 3px 0; border-radius: 1px; transform: rotate(45deg) scale(0); transition: transform 0.12s; }
-.levels input:checked { background: var(--on); border-color: var(--on); }
-.levels input:checked::after { transform: rotate(45deg); }
-.levels input:focus-visible { outline: none; }
+/* A checklist, so it's clear that more than one can be on. */
+.checklist-top { display: flex; justify-content: space-between; align-items: baseline; min-height: 28px; }
+.checklist-top .link { margin: -12px 0; }
+.checklist { overflow: hidden; border-radius: 18px; background: var(--paper); }
+.checklist label { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; cursor: pointer; }
+.checklist label + label { border-top: 1px solid #dde6eb; }
+.checklist label:has(:disabled) { cursor: default; }
+.checklist label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; }
+.checklist span { margin-left: auto; font-size: 14px; }
+.checklist input { appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 2px solid #6f7f8b; border-radius: 8px; cursor: inherit; }
+.checklist input::after { content: ''; width: 7px; height: 13px; margin-top: -3px; border: solid #fff; border-width: 0 3px 3px 0; border-radius: 1px; transform: rotate(45deg) scale(0); transition: transform 0.12s; }
+.checklist input:checked { background: var(--on); border-color: var(--on); }
+.checklist input:checked::after { transform: rotate(45deg); }
+.checklist input:focus-visible { outline: none; }
 
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: 8px; font-size: 16px; cursor: pointer; }
 .switch input { appearance: none; flex: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #708897; cursor: pointer; transition: background 0.15s; }
